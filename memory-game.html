@@ -9,10 +9,33 @@
         :root {
             --primary-color: #2196f3;
             --background-color: #f5f5f5;
+            --control-bg: #ffffff;
+            --panel-bg: #ffffff;
             --card-back: #1976d2;
             --card-front: #ffffff;
             --text-color: #333333;
+            --button-bg: #2196f3;
+            --button-hover: #1565c0;
+            --button-active: #0d47a1;
+            --modal-content-bg: #ffffff;
+            --modal-backdrop: rgba(0,0,0,0.5);
             --success-color: #4caf50;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .dark-theme {
+            --background-color: #121212;
+            --control-bg: #1e1e1e;
+            --panel-bg: #1f2937;
+            --card-back: #1e88e5;
+            --card-front: #263238;
+            --text-color: #f2f2f2;
+            --button-bg: #42a5f5;
+            --button-hover: #1e88e5;
+            --button-active: #1565c0;
+            --modal-content-bg: #202c33;
+            --modal-backdrop: rgba(0,0,0,0.7);
+            --card-shadow: 0 2px 10px rgba(0,0,0,0.4);
         }
 
         * {
@@ -29,6 +52,7 @@
             line-height: 1.6;
             padding: 20px;
             min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         /* Main container with max-width for larger screens */
@@ -54,11 +78,12 @@
             justify-content: space-around;
             flex-wrap: wrap;
             gap: 1rem;
-            background: white;
+            background: var(--control-bg);
             padding: 1rem;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: var(--card-shadow);
             margin-bottom: 2rem;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         .stat {
@@ -80,19 +105,20 @@
             padding: 0.5rem 1rem;
             border: none;
             border-radius: 4px;
-            background: var(--primary-color);
+            background: var(--button-bg);
             color: white;
             cursor: pointer;
             font-size: 1rem;
-            transition: background-color 0.3s ease;
+            transition: background-color 0.3s ease, transform 0.2s ease;
         }
 
         button:hover {
-            background-color: #1565c0;
+            background-color: var(--button-hover);
+            transform: translateY(-1px);
         }
 
         button.active {
-            background-color: #0d47a1;
+            background-color: var(--button-active);
         }
 
         /* Game grid styles with responsive layout */
@@ -146,12 +172,14 @@
             align-items: center;
             justify-content: center;
             font-size: 2rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: var(--card-shadow);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .card-front {
             background: var(--card-front);
             transform: rotateY(180deg);
+            color: var(--text-color);
         }
 
         .card-back {
@@ -167,18 +195,20 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: var(--modal-backdrop);
             justify-content: center;
             align-items: center;
         }
 
         .modal-content {
-            background: white;
+            background: var(--modal-content-bg);
             padding: 2rem;
             border-radius: 8px;
             text-align: center;
             max-width: 400px;
             width: 90%;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         /* Best scores section */
@@ -190,9 +220,11 @@
         .scores-list {
             max-width: 600px;
             margin: 1rem auto;
-            background: white;
+            background: var(--panel-bg);
             padding: 1rem;
             border-radius: 8px;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         /* Responsive design adjustments */
@@ -233,6 +265,10 @@
             <div class="stat">
                 <h2>Rating</h2>
                 <p class="stat-value rating" aria-live="polite">★★★</p>
+            </div>
+            <div class="stat theme-toggle">
+                <h2>Theme</h2>
+                <button class="theme-toggle-button" type="button">Dark Mode</button>
             </div>
         </div>
 
@@ -286,7 +322,8 @@
             modal: document.querySelector('.modal'),
             finalStats: document.querySelector('.final-stats'),
             gridButtons: document.querySelectorAll('.grid-btn'),
-            scoresList: document.querySelector('.scores-list')
+            scoresList: document.querySelector('.scores-list'),
+            themeToggle: document.querySelector('.theme-toggle-button')
         };
 
         // Card symbols (emojis) for both grid sizes
@@ -427,6 +464,24 @@
                 '<p>No scores yet. Start playing to set some records!</p>';
         }
 
+        function applyTheme(theme) {
+            const body = document.body;
+            const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+            body.classList.toggle('dark-theme', normalizedTheme === 'dark');
+            localStorage.setItem('memoryGameTheme', normalizedTheme);
+            elements.themeToggle.textContent = normalizedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.contains('dark-theme');
+            applyTheme(isDark ? 'light' : 'dark');
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('memoryGameTheme') || 'light';
+            applyTheme(savedTheme);
+        }
+
         // Handle card flip logic
         function flipCard(card) {
             if (!gameState.canFlip || card.classList.contains('matched') || 
@@ -498,8 +553,11 @@
             });
         });
 
+        elements.themeToggle.addEventListener('click', toggleTheme);
+
         // Initialize game
         updateScoresList();
+        loadTheme();
         initializeGrid();
     </script>
 </body>
